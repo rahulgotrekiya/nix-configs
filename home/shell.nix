@@ -72,6 +72,7 @@ in
     ripgrep  # fast recursive search (rg)
     bat      # syntax-highlighted previews
     tldr     # simplified, example-based man pages
+    dnsutils # nslookup, dig, host
   ];
 
   programs.bash = {
