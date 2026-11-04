@@ -1,4 +1,4 @@
-{ pkgs, config, ... }:
+{ pkgs, ... }:
 
 let
   # Session switcher: live sessions + zoxide dirs in one fzf list.
@@ -23,25 +23,6 @@ in
 
 {
   home.packages = [ tmux-jump ];
-
-  # Start the tmux server at login so continuum restores sessions before the
-  # first terminal is opened.
-  # ponytail: no ExecStop save; the 5-min continuum interval caps loss at 5 min.
-  # Add resurrect's save.sh to ExecStop (needs a PATH closure) if that's too coarse.
-  systemd.user.services.tmux = {
-    Unit = {
-      Description   = "tmux server (detached)";
-      Documentation = "man:tmux(1)";
-    };
-    Service = {
-      Type       = "forking";
-      ExecStart  = "${config.programs.tmux.package}/bin/tmux new-session -d -s _boot";
-      ExecStop   = "${config.programs.tmux.package}/bin/tmux kill-server";
-      KillMode   = "none";
-      RestartSec = 2;
-    };
-    Install.WantedBy = [ "default.target" ];
-  };
 
   programs.tmux = {
     enable    = true;
