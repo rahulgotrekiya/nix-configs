@@ -17,6 +17,8 @@
     nodejs # required by claude-code plugins (e.g. ponytail) whose hooks run `node`
     google-chrome
 
+    pcsx2  # PS2 emulator (needs your own BIOS dump + game ISOs)
+
     # Fonts (rendered client-side over SSH, so not needed on the server)
     nerd-fonts.jetbrains-mono
 
