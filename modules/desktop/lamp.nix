@@ -1,6 +1,14 @@
 # LAMP stack - Apache + PHP + MariaDB + phpMyAdmin
 # Import this in any host that needs a local web development environment.
-{ pkgs, ... }:
+#
+# Localhost only, and NOT started at boot. Start it when you need it:
+#   sudo systemctl start httpd mysql
+#   sudo systemctl stop  httpd mysql
+# Apache binds 127.0.0.1:80 and MariaDB 127.0.0.1:3306, so nothing on any
+# network can reach them. That is what makes the no-password phpMyAdmin below
+# safe: reachable from this machine only. Do not open 80/443 in the firewall
+# without first giving phpMyAdmin cookie auth and scoping wwwrun's grants.
+{ pkgs, lib, ... }:
 
 let
   # phpMyAdmin source + generated config, served read-only from the store.
@@ -27,7 +35,8 @@ let
   '';
 in
 {
-  networking.firewall.allowedTCPPorts = [ 80 443 ];
+  # No firewall ports: loopback never needs one, and opening them is what
+  # exposed phpMyAdmin to every network this laptop joined.
 
   services.httpd = {
     enable = true;
@@ -35,6 +44,7 @@ in
     phpPackage = pkgs.php83;
     extraModules = [ "alias" ];
     virtualHosts."localhost" = {
+      listen = [ { ip = "127.0.0.1"; port = 80; } ];
       documentRoot = "/mnt/work/study/projects/php-root";
     };
     extraConfig = ''
@@ -57,6 +67,7 @@ in
   services.mysql = {
     enable = true;
     package = pkgs.mariadb;
+    settings.mysqld.bind-address = "127.0.0.1";
     ensureDatabases = [ "phpmyadmin" ];
     ensureUsers = [{
       # Apache runs PHP as wwwrun; phpMyAdmin logs in via the socket as this user (unix_socket auth).
@@ -66,6 +77,11 @@ in
   };
 
   systemd.tmpfiles.rules = [ "d /var/cache/phpmyadmin 0700 wwwrun wwwrun -" ];
+
+  # Manual start only. `enable = true` above still builds the units and keeps
+  # the DB state dir; dropping wantedBy is what stops them at boot.
+  systemd.services.httpd.wantedBy = lib.mkForce [ ];
+  systemd.services.mysql.wantedBy = lib.mkForce [ ];
 
   environment.systemPackages = with pkgs; [
     php
