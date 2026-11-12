@@ -35,15 +35,32 @@ in
 {
   home.packages = [ omen-key-cycle ];
 
+  # GNOME custom keybindings. The custom-keybindings list is a single dconf key,
+  # so it must be owned in one place - declaring shortcuts here (rather than
+  # adding them in GNOME Settings) is what stops them being wiped on each rebuild.
   dconf.settings = {
     "org/gnome/settings-daemon/plugins/media-keys".custom-keybindings = [
       "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/omen-key/"
+      "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/terminal/"
+      "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/logout/"
     ];
 
     "org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/omen-key" = {
       name    = "Cycle power profile (Omen key)";
       command = "${omen-key-cycle}/bin/omen-key-cycle";
       binding = "XF86Launch2";   # = KEY_PROG2 = hp-wmi scancode 0x21a5
+    };
+
+    "org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/terminal" = {
+      name    = "Terminal";
+      command = "alacritty";
+      binding = "<Super>Return";
+    };
+
+    "org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/logout" = {
+      name    = "Logout";
+      command = "gnome-session-quit";
+      binding = "<Shift><Super>Delete";
     };
   };
 }
