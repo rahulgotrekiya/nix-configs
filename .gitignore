@@ -20,4 +20,5 @@ secrets/**/*.plain.yaml
 .env
 .env.*
 
+.claude/
 result

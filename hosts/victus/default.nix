@@ -10,9 +10,8 @@
     ../../modules/desktop/kanata.nix
     ../../modules/desktop/lamp.nix
     ../../modules/desktop/docker.nix
-    # ../../modules/desktop/packet-tracer.nix
     # DevOps toolchains - uncomment when needed
-    # ../../modules/desktop/terraform.nix
+    ../../modules/desktop/terraform.nix
     # ../../modules/desktop/ansible.nix
   ];
 
@@ -174,7 +173,20 @@
   # Keep this minimal - user packages go in home/packages.nix via home-manager
   environment.systemPackages = with pkgs; [
     fastfetch
+
+    # Disk health. Both need root; nothing in sysfs exposes NVMe wear level.
+    #   sudo nvme smart-log /dev/nvme0     # percentage_used, TBW, media errors
+    #   sudo smartctl -a /dev/nvme0        # same via SMART, plus the self-test log
+    nvme-cli
+    smartmontools
   ];
+
+  # Firmware updates (BIOS, SSD, Thunderbolt) from LVFS.
+  #   fwupdmgr get-devices      # what is updatable
+  #   fwupdmgr refresh && fwupdmgr get-updates
+  # HP often ships Victus BIOS as Windows-only, so LVFS may list nothing for
+  # the system firmware. Harmless to have either way.
+  services.fwupd.enable = true;
 
   # Add a swap file to avoid hibernation ENOSPC errors (-28)
   # This gives normal system usage a place to swap, leaving the partition empty for hibernation.
