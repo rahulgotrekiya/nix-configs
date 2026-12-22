@@ -6,6 +6,10 @@
     pass
     gnupg
     pinentry-tty
+
+    # CLI, useful on both laptop and server
+    claude-code
+    nodejs # required by claude-code plugins (e.g. ponytail) whose hooks run `node`
   ] ++ lib.optionals desktop [
     # GUI apps / dev tooling - laptop only
     obsidian
@@ -13,8 +17,6 @@
 
     antigravity-ide
     vscode
-    claude-code
-    nodejs # required by claude-code plugins (e.g. ponytail) whose hooks run `node`
     google-chrome
 
     pcsx2  # PS2 emulator (needs your own BIOS dump + game ISOs)
